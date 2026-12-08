@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    # Arch: libjpeg-turbo 3.x (API TJ3), a mesma pilha nativa do desenvolvimento
+    container: archlinux:latest
+    steps:
+      - name: Dependências do sistema
+        run: pacman -Syu --noconfirm --needed rust wayland libxkbcommon mesa libjpeg-turbo pkgconf gcc git
+      - uses: actions/checkout@v4
+      - name: Formatação
+        run: cargo fmt --check
+      - name: Clippy
+        run: cargo clippy --all-targets -- -D warnings
+      - name: Testes
+        run: cargo test
+      - name: Build de release
+        run: cargo build --release

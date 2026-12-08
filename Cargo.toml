@@ -7,14 +7,31 @@ description = "Visualizador de imagens minimalista e nativo para Wayland, render
 repository = "https://github.com/lcassa/imview"
 
 [dependencies]
-# Apenas backend Wayland: nenhuma dependência de X11
-winit = { version = "0.30", default-features = false, features = ["wayland", "wayland-dlopen", "rwh_06"] }
-softbuffer = { version = "0.4", default-features = false, features = ["wayland", "wayland-dlopen"] }
-image = { version = "0.25", default-features = false, features = ["jpeg", "png", "gif", "webp"] }
+smithay-client-toolkit = { version = "0.21", features = ["system"] }
+wayland-client = { version = "0.31", features = ["system"] }
+wayland-protocols = { version = "0.32", features = ["client", "unstable", "staging"] }
+wayland-egl = "0.32"
+khronos-egl = { version = "6", features = ["static"] }
+glow = "0.18"
+turbojpeg = { version = "1.5", default-features = false, features = ["pkg-config"] }
+image = { version = "0.25", default-features = false, features = ["png", "gif", "webp", "bmp", "tiff"] }
+resvg = { version = "0.51", default-features = false, features = ["svgz"] }
+kamadak-exif = "0.6"
+zbus = { version = "5", default-features = false, features = ["blocking-api", "async-io"] }
+fast_image_resize = "6"
 fontdue = "0.9"
+serde = "1"
+png = "0.18"
 
 [profile.release]
 opt-level = 3
 lto = true
 codegen-units = 1
 strip = true
+panic = "abort"
+
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3

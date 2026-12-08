@@ -4,7 +4,7 @@ Visualizador de imagens para Linux/Wayland: simples, nativo e com renderização
 A interface se inspira no Loupe (GNOME) e no Preview/Quick Look (Apple). A imagem ocupa a
 janela inteira e os controles são poucos, flutuam sobre ela e somem quando não estão em uso.
 
-> Status: **proposta**. A decisão de stack (seção 2) precisa ser confirmada antes do M0.
+> Status: **M0–M4 implementados** e M5 parcial (stack A confirmada). Veja a seção 9.
 
 ## 1. Escopo
 
@@ -144,7 +144,7 @@ por canal para o calloop. Sem polling: com o app parado, a CPU fica em 0%.
 | Próxima imagem (pré-carregada) | < 16 ms |
 | Zoom/pan | sem frames perdidos na taxa do monitor |
 | CPU parado | 0% |
-| Memória base (sem imagem) | < 25 MB |
+| Memória base (sem imagem) | < 25 MB (revista: o driver Mesa/EGL sozinho ocupa ~50 MB; medido ~61 MB) |
 
 Ferramentas: `hyperfine` para startup, benches `criterion` para decoders, flag `--trace`
 com tempos por etapa.
@@ -198,3 +198,33 @@ com tempos por etapa.
 - **SVG**: `resvg` (Rust puro, recomendado) ou `librsvg` (C, puxa glib e cairo).
 - **Multiplataforma**: fora do escopo. O núcleo (`decode`, `library`, `cache`, `edit`) fica isolado de
   `platform`/`gpu`, para permitir isso no futuro.
+
+## 9. Status da execução (dezembro de 2026)
+
+| Marco | Situação |
+|---|---|
+| M0 — Fundação | ✅ SCTK + EGL/GLES 3, fractional scale + viewporter, decoração do servidor com fallback próprio (fechar, arrastar, bordas), CI |
+| M1 — Viewer | ✅ todos os itens, inclusive seleção múltipla; navegação em 0,1 ms com a vizinha pré-carregada |
+| M2 — Interface | ✅ OSD, setas laterais, menu (mouse e teclado), painel de informações rolável com histograma e GPS |
+| M3 — Edição | ✅ recorte com proporções, redimensionar, ajustes com "Auto", salvar como (JPEG com qualidade, PNG), JPEG sem perda |
+| M4 — Extras | ✅ slideshow com crossfade; papel de parede via portal, `wallpaper_cmd`, swww, hyprpaper ou swaybg |
+| M5 — Lançamento | ⏳ README, PKGBUILD (`imview-git`) e números de desempenho prontos; faltam publicar no AUR, man page e a tag 0.1.0 |
+
+Decisões tomadas durante a execução:
+
+- **Detecção de mudanças na pasta**: a pasta é reexaminada quando a janela ganha foco (custo zero
+  parado), em vez de inotify.
+- **Primeira imagem**: a versão reduzida (escala DCT) aparece primeiro; a original sobe para a GPU
+  em tiles de 2048 px, um pouco por frame, e só é usada quando o zoom pede mais resolução.
+- **Inicialização em paralelo**: decodificação, EGL e carga da fonte começam juntos, antes de o
+  compositor configurar a janela.
+- **libdecor** não foi usada: a decoração própria é mínima (botão de fechar no OSD, arrastar pela
+  imagem e redimensionar pelas bordas).
+- **SVG** com `resvg` (sem glib/cairo); textos dentro de SVG não são renderizados (sem fontes no usvg).
+
+Verificado numa sessão Hyprland real (monitor virtual): todos os formatos, orientação EXIF, zoom,
+rotação, fundos, GIF animado, painel, menu por teclado, as três ferramentas de edição, salvar,
+copiar (PNG e URI), rotação sem perda, seleção múltipla, slideshow e papel de parede (com
+`wallpaper_cmd`). **Não verificado automaticamente**: interações de mouse e touchpad (cliques,
+arrastar, pinça, alças de recorte, sliders), arrastar-e-soltar, os diálogos dos portais (abrir,
+salvar, abrir com) e o comportamento em GNOME/KDE.
