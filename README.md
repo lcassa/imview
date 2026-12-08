@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/img/logo.svg" alt="imview" width="360">
+</p>
+
 # imview
 
 Visualizador de imagens minimalista para Linux/Wayland: nativo (sem toolkit), renderizado na GPU
