@@ -189,7 +189,7 @@ fn decode_jpeg(data: &[u8], fit: Option<(u32, u32)>, orient: Orient) -> Result<(
         .map_err(|e| e.to_string())?;
     if cmyk {
         // JPEGs CMYK (Adobe) guardam os valores invertidos
-        for px in out.chunks_exact_mut(4) {
+        for px in out.as_chunks_mut::<4>().0 {
             let (c, m, y, k) = (px[0] as u32, px[1] as u32, px[2] as u32, px[3] as u32);
             px[0] = (c * k / 255) as u8;
             px[1] = (m * k / 255) as u8;
@@ -248,7 +248,7 @@ fn decode_animated(data: &[u8], format: Format) -> Result<(Frames, bool), String
     for f in frames {
         let f = f.map_err(|e| e.to_string())?;
         let (num, den) = f.delay().numer_denom_ms();
-        let ms = if den == 0 { 100 } else { num / den };
+        let ms = num.checked_div(den).unwrap_or(100);
         // navegadores tratam atrasos muito curtos como 100 ms
         let ms = if ms < 20 { 100 } else { ms };
         let buf = f.into_buffer();
@@ -288,7 +288,7 @@ fn decode_svg(data: &[u8], fit: Option<(u32, u32)>) -> Result<Pixels, String> {
     resvg::render(&tree, tiny_skia::Transform::from_scale(scale, scale), &mut pixmap.as_mut());
     // tiny-skia usa alfa pré-multiplicado; o renderizador espera alfa direto
     let mut rgba = pixmap.take();
-    for px in rgba.chunks_exact_mut(4) {
+    for px in rgba.as_chunks_mut::<4>().0 {
         let a = px[3] as u32;
         if a != 0 && a != 255 {
             for c in &mut px[..3] {
@@ -304,7 +304,7 @@ fn histogram(p: &Pixels) -> Box<[[u32; 256]; 4]> {
     let n = (p.width as usize) * (p.height as usize);
     // amostra no máximo ~2 milhões de pixels
     let step = (n / 2_000_000).max(1);
-    for px in p.rgba.chunks_exact(4).step_by(step) {
+    for px in p.rgba.as_chunks::<4>().0.iter().step_by(step) {
         if px[3] == 0 {
             continue;
         }

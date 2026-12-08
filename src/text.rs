@@ -261,7 +261,7 @@ fn rasterize_icon(icon: Icon, size: u32) -> Option<Vec<u8>> {
     let mut pm = tiny_skia::Pixmap::new(size, size)?;
     let k = size as f32 / 24.0;
     resvg::render(&tree, tiny_skia::Transform::from_scale(k, k), &mut pm.as_mut());
-    Some(pm.data().chunks_exact(4).map(|p| p[3]).collect())
+    Some(pm.data().as_chunks::<4>().0.iter().map(|p| p[3]).collect())
 }
 
 #[cfg(test)]

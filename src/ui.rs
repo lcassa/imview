@@ -526,8 +526,8 @@ fn info_panel(app: &App, p: &mut P, w: f32, h: f32) {
     let bw = hw / 256.0;
     let colors = [[1.0, 0.33, 0.33, 0.55], [0.35, 0.9, 0.4, 0.55], [0.35, 0.55, 1.0, 0.6], [1.0, 1.0, 1.0, 0.35]];
     for (ch, color) in [3usize, 0, 1, 2].iter().map(|&c| (c, colors[c])) {
-        for i in 0..256 {
-            let v = (hist[ch][i] as f32 / maxv).min(1.0);
+        for (i, &count) in hist[ch].iter().enumerate() {
+            let v = (count as f32 / maxv).min(1.0);
             if v <= 0.0 {
                 continue;
             }

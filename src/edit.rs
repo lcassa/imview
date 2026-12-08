@@ -191,7 +191,7 @@ pub fn encode_and_write(px: &Pixels, path: &Path, quality: u8, exif_from: Option
         OutFormat::Jpeg => {
             // JPEG não tem alfa: compõe sobre branco
             let mut rgb = Vec::with_capacity(px.rgba.len() / 4 * 3);
-            for p in px.rgba.chunks_exact(4) {
+            for p in px.rgba.as_chunks::<4>().0 {
                 let a = p[3] as u32;
                 for c in &p[..3] {
                     rgb.push(((*c as u32 * a + 255 * (255 - a)) / 255) as u8);
