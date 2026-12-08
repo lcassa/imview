@@ -11,6 +11,8 @@ janela inteira e os controles são poucos, flutuam sobre ela e somem quando não
 ### Base
 - Abrir arquivo pela linha de comando ou por associação de tipo (`.desktop`/MIME). Abrir com Ctrl+O e arrastar e soltar na janela.
 - Próxima e anterior dentro da pasta. Ordenar por nome (ordem natural), data ou tamanho.
+- **Seleção múltipla**: ao abrir dois ou mais arquivos (seleção no gerenciador de arquivos, Ctrl+O ou
+  arrastar e soltar), a navegação fica restrita a eles. Com um único arquivo, navega pela pasta inteira.
 - Zoom: ajustar à janela, 100% e zoom livre com roda, teclado ou pinça no touchpad. Arrastar para mover (pan).
 - Tela cheia. Fundo configurável: escuro, claro ou xadrez para transparência.
 - Girar e espelhar.
@@ -107,7 +109,8 @@ src/
   gpu/               EGL + GLES 3: textura da imagem (mipmaps, tiles para > GL_MAX_TEXTURE_SIZE),
                      shaders (amostragem, xadrez, ajustes), lote de UI (SDF + atlas de glifos), FBO de exportação
   decode/            detecção pelos magic bytes, um decoder por formato, EXIF e orientação, quadros de animação
-  library/           listagem da pasta, ordenação natural/data/tamanho, inotify para mudanças
+  library/           lista de navegação: pasta inteira (1 arquivo) ou só a seleção (2+ arquivos,
+                     pastas expandidas), ordenação natural/data/tamanho, inotify para mudanças
   cache/             pool de decodificação, pré-carregamento de i±1 (e i+2 no slideshow), LRU limitado por memória
   ui/                máquina de estados: Viewing, Editing{Crop,Resize,Adjust}, Slideshow; OSD; painel
   edit/              operações (crop, resize, ajustes), exportação JPEG/PNG, transformações JPEG sem perda
@@ -148,6 +151,10 @@ com tempos por etapa.
 
 ## 6. Detalhes por funcionalidade
 
+- **Seleção múltipla**: o `.desktop` usa `Exec=imview %F`, para o gerenciador de arquivos passar todos os
+  selecionados a uma única janela (com `%f` ele abriria uma janela por arquivo). O portal FileChooser abre
+  com `multiple=true` e o DnD aceita vários URIs. Arquivos de pastas diferentes podem ser misturados; uma
+  pasta passada como argumento vira as imagens que contém. O OSD mostra "3 / 12 selecionadas".
 - **Clipboard**: `wl_data_device` oferecendo `image/png` e `text/uri-list`. O PNG é codificado só quando
   alguém pede. Limitação do Wayland: ao fechar o app, o conteúdo some, a menos que haja um gerenciador de
   clipboard rodando.
@@ -175,7 +182,7 @@ com tempos por etapa.
 | Marco | Entregas | Critério de pronto |
 |---|---|---|
 | **M0 — Fundação** | Repo, CI (fmt, clippy, build, testes), troca do winit/softbuffer por SCTK + EGL/GLES, quad da imagem, fractional scale, decoração (SSD ou CSD mínima) | Abre um JPEG nítido em HiDPI no Sway e no GNOME |
-| **M1 — Viewer** | Navegação e ordenação, zoom/pan/pinça, tela cheia, fundos, girar/espelhar, todos os formatos da Base, EXIF orientation, animação, pré-carregamento, atalhos, Ctrl+O/DnD, clipboard, abrir com | Metas de desempenho da seção 5 atingidas |
+| **M1 — Viewer** | Navegação, ordenação e seleção múltipla, zoom/pan/pinça, tela cheia, fundos, girar/espelhar, todos os formatos da Base, EXIF orientation, animação, pré-carregamento, atalhos, Ctrl+O/DnD, clipboard, abrir com | Metas de desempenho da seção 5 atingidas |
 | **M2 — Interface** | Renderização de texto e ícones, OSD com fade, painel de informações com histograma e GPS | Navegável só com mouse e só com teclado |
 | **M3 — Edição** | Crop, redimensionar, ajustes, salvar como, JPEG sem perda | Resultado salvo idêntico ao preview (teste de diff de pixels) |
 | **M4 — Extras** | Slideshow, papel de parede (portal + fallback) | Funciona no GNOME, no KDE e no Sway |
