@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=imview
+Comment=Visualizador de imagens minimalista (Wayland)
+Exec=imview %f
+Icon=image-viewer
+Terminal=false
+NoDisplay=false
+Categories=Graphics;Viewer;
+MimeType=image/jpeg;image/png;image/gif;image/webp;

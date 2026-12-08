@@ -1,0 +1,20 @@
+[package]
+name = "imview"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+description = "Visualizador de imagens minimalista e nativo para Wayland, renderizado na GPU"
+repository = "https://github.com/lcassa/imview"
+
+[dependencies]
+# Apenas backend Wayland: nenhuma dependência de X11
+winit = { version = "0.30", default-features = false, features = ["wayland", "wayland-dlopen", "rwh_06"] }
+softbuffer = { version = "0.4", default-features = false, features = ["wayland", "wayland-dlopen"] }
+image = { version = "0.25", default-features = false, features = ["jpeg", "png", "gif", "webp"] }
+fontdue = "0.9"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
