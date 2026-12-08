@@ -1,0 +1,39 @@
+# Maintainer: Leandro Cassa
+pkgname=imview-git
+pkgver=0.1.0
+pkgrel=1
+pkgdesc="Visualizador de imagens minimalista e nativo para Wayland, renderizado na GPU"
+arch=('x86_64' 'aarch64')
+url="https://github.com/lcassa/imview"
+license=('MIT OR Apache-2.0')
+depends=('wayland' 'libxkbcommon' 'libglvnd' 'libjpeg-turbo')
+makedepends=('cargo' 'git')
+optdepends=('xdg-desktop-portal: abrir/salvar, abrir com e papel de parede'
+            'swww: papel de parede no Hyprland/Sway sem portal')
+provides=('imview')
+conflicts=('imview')
+source=("git+$url.git")
+sha256sums=('SKIP')
+
+pkgver() {
+  cd imview
+  printf "0.1.0.r%s.%s" "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+}
+
+build() {
+  cd imview
+  cargo build --release --locked
+}
+
+check() {
+  cd imview
+  cargo test --release --locked
+}
+
+package() {
+  cd imview
+  install -Dm755 target/release/imview "$pkgdir/usr/bin/imview"
+  install -Dm644 imview.desktop "$pkgdir/usr/share/applications/imview.desktop"
+  install -Dm644 LICENSE-MIT "$pkgdir/usr/share/licenses/$pkgname/LICENSE-MIT"
+  install -Dm644 LICENSE-APACHE "$pkgdir/usr/share/licenses/$pkgname/LICENSE-APACHE"
+}
